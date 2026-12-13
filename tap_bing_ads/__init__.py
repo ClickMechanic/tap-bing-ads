@@ -18,6 +18,7 @@ from singer import utils, metadata, metrics
 import bingads
 from bingads import AuthorizationData, OAuthWebAuthCodeGrant, ServiceClient
 import suds
+import suds.cache
 from suds.sudsobject import asdict
 import stringcase
 import requests
@@ -136,6 +137,10 @@ class CustomServiceClient(ServiceClient):
     @bing_ads_error_handling
     def __init__(self, name, **kwargs):
         # Initializes a new instance of this ServiceClient class.
+        # The SDK's default cache unpickles WSDL definitions from a predictable
+        # directory under the shared temp folder, which other local users can
+        # pre-create and fill. The WSDLs ship with the SDK, so parse them each time.
+        kwargs['cache'] = suds.cache.NoCache()
         return super().__init__(name, 'v13', **kwargs)
 
     def __getattr__(self, name):
